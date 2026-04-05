@@ -1,2 +1,2 @@
-# PEANUT
+# PEAN
 Education privée
