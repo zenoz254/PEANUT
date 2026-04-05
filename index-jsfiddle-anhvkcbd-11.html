@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PEANUT PRO - Gestion Scolaire</title>
+
+  <style>
+    :root { --accent: #6c5ce7; --bg: linear-gradient(135deg, #4834d4 0%, #be2edd 100%); --text: #fff; }
+body { margin: 0; font-family: 'Outfit', sans-serif; background: var(--bg); background-attachment: fixed; color: var(--text); height: 100vh; overflow: hidden; }
+.hidden { display: none !important; }
+.glass-card { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 20px; }
+.auth-container { display: flex; justify-content: center; align-items: center; height: 100vh; }
+.login-box { width: 320px; text-align: center; }
+input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; color: white; box-sizing: border-box; }
+.sidebar { width: 250px; height: 100vh; background: rgba(0,0,0,0.4); position: fixed; padding: 25px; box-sizing: border-box; }
+.nav-links { list-style: none; padding: 0; margin-top: 30px; }
+.nav-links li { padding: 15px; margin-bottom: 8px; cursor: pointer; border-radius: 10px; transition: 0.3s; }
+.nav-links li:hover { background: var(--accent); }
+.main-content { margin-left: 270px; padding: 30px; height: 100vh; overflow-y: auto; }
+.edt-table { width: 100%; border-collapse: collapse; }
+.edt-table th, .edt-table td { padding: 15px; border: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 14px; }
+.edt-cell { cursor: pointer; height: 60px; }
+.edt-cell:hover { background: rgba(255,255,255,0.1); }
+.btn-main { background: var(--accent); color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 600; width: 100%; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.modal-content { width: 400px; }
+.chat-wrapper { display: flex; height: 450px; }
+.chat-contacts { width: 180px; border-right: 1px solid rgba(255,255,255,0.1); overflow-y: auto; }
+.chat-window { flex: 1; display: flex; flex-direction: column; padding: 15px; }
+#chat-messages { flex: 1; overflow-y: auto; }
+.notif-pill { background: #ff4757; width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.stats-grid { display: flex; gap: 15px; margin-top: 15px; }
+.stat-card { flex: 1; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 15px; text-align: center; }
+  </style>
+
+  
+</head>
+<body>
+  <!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PEANUT - Système Éducatif</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="login-page" class="auth-container">
+        <div class="glass-card login-box">
+            <div class="logo">🥜 PEANUT</div>
+            <select id="role-select">
+                <option value="eleve">Élève</option>
+                <option value="prof">Professeur</option>
+                <option value="admin">Administration</option>
+            </select>
+            <input type="text" id="username-input" placeholder="Identifiant">
+            <input type="password" id="password-input" placeholder="Mot de passe">
+            <button class="btn-main" onclick="login()">Se connecter</button>
+        </div>
+    </div>
+
+    <div id="dashboard" class="hidden">
+        <nav class="sidebar">
+            <div class="nav-header">
+                <div class="avatar-circle"></div>
+                <div class="nav-user-info">
+                    <strong id="display-name">Nom</strong>
+                    <span id="display-role">Rôle</span>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li onclick="showSection('edt')">📅 Emploi du Temps</li>
+                <li onclick="showSection('notes')">📊 Notes & Moyennes</li>
+                <li onclick="showSection('chat')">💬 Messagerie <span id="notif-badge" class="notif-pill hidden"></span></li>
+                <li id="li-gestion" class="hidden" onclick="showSection('gestion')">⚙️ Gestion Comptes</li>
+            </ul>
+            <button class="btn-logout" onclick="logout()">Déconnexion</button>
+        </nav>
+
+        <main class="main-content">
+            <section id="sect-edt" class="content-section">
+                <h3>📅 Emploi du Temps</h3>
+                <div class="glass-card">
+                    <table class="edt-table">
+                        <thead><tr><th>Heure</th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th></tr></thead>
+                        <tbody id="edt-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="sect-notes" class="content-section hidden">
+                <h3>📊 Résultats</h3>
+                <div id="admin-note-form" class="glass-card admin-panel hidden">
+                    <div class="form-row">
+                        <select id="note-target-student"></select>
+                        <select id="note-subject">
+                            <option>Français</option><option>Maths</option><option>Histoire-Géo</option><option>EMC</option>
+                            <option>Anglais</option><option>Espagnol</option><option>Allemand</option><option>SVT</option>
+                            <option>Physique</option><option>Sport</option><option>Arts</option><option>Musique</option>
+                        </select>
+                        <input type="number" id="note-value" placeholder="/20">
+                        <button class="btn-main" onclick="submitNote()">Noter</button>
+                    </div>
+                </div>
+                <div id="student-notes-display" class="glass-card"></div>
+                <div class="stats-grid">
+                    <div class="stat-card"><h5>Moyenne Perso</h5><p id="moy-perso">--</p></div>
+                    <div class="stat-card"><h5>Moyenne Classe</h5><p id="moy-classe">--</p></div>
+                </div>
+            </section>
+
+            <section id="sect-chat" class="content-section hidden">
+                <div class="chat-wrapper glass-card">
+                    <div class="chat-contacts" id="chat-contacts"></div>
+                    <div class="chat-window">
+                        <div id="chat-messages"></div>
+                        <div class="chat-input-box">
+                            <input type="text" id="chat-msg-input" placeholder="Message...">
+                            <button onclick="sendMessage()">Envoyer</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sect-gestion" class="content-section hidden">
+                <h3>⚙️ Création de Comptes</h3>
+                <div class="glass-card">
+                    <div class="form-row">
+                        <input type="text" id="new-u-id" placeholder="Identifiant">
+                        <input type="text" id="new-u-pass" placeholder="Mot de passe">
+                        <select id="new-u-role">
+                            <option value="eleve">Élève</option>
+                            <option value="prof">Professeur</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        <input type="text" id="new-u-classe" placeholder="Classe (ex: 3A)">
+                        <button class="btn-main" onclick="createUser()">Créer le compte</button>
+                    </div>
+                </div>
+                <div id="admin-user-list" style="margin-top:20px"></div>
+            </section>
+        </main>
+    </div>
+
+    <div id="modal-cours" class="modal hidden">
+        <div class="modal-content glass-card">
+            <h4 id="modal-title">Gestion du créneau</h4>
+            <div id="edit-tools" class="hidden">
+                <input type="text" id="set-mat" placeholder="Matière (ex: Maths)">
+                <input type="text" id="set-classe" placeholder="Classe (ex: 3ème A)">
+                <button class="btn-main" onclick="saveCourseData()">Enregistrer le cours</button>
+                <button class="btn-logout" onclick="deleteCourse()">Supprimer</button>
+            </div>
+            <div id="prof-extra" class="hidden" style="margin-top:15px; border-top:1px solid rgba(255,255,255,0.2); padding-top:10px;">
+                <h5>📝 Devoirs / Appel</h5>
+                <textarea id="set-devoirs" placeholder="Devoirs à faire..."></textarea>
+                <button class="btn-main" onclick="saveDevoirs()">Publier Devoirs</button>
+            </div>
+            <button class="btn-close" style="margin-top:10px" onclick="closeModal()">Fermer</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+  <script>
+    // INITIALISATION
+let users = JSON.parse(localStorage.getItem('p_users')) || [
+    {id: "Enzo.techer", pass: "Techer1234", role: "admin", classe: "Direction"}
+];
+let edt = JSON.parse(localStorage.getItem('p_edt')) || {};
+let notes = JSON.parse(localStorage.getItem('p_notes')) || [];
+let messages = JSON.parse(localStorage.getItem('p_msgs')) || [];
+
+let currentUser = null;
+let activeSlot = null;
+
+// CONNEXION
+function login() {
+    const id = document.getElementById('username-input').value;
+    const pass = document.getElementById('password-input').value;
+    const role = document.getElementById('role-select').value;
+    const user = users.find(u => u.id === id && u.pass === pass && u.role === role);
+
+    if(user) {
+        currentUser = user;
+        document.getElementById('login-page').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+        document.getElementById('display-name').innerText = currentUser.id;
+        document.getElementById('display-role').innerText = currentUser.role.toUpperCase();
+        if(currentUser.role === 'admin') {
+            document.getElementById('li-gestion').classList.remove('hidden');
+            document.getElementById('admin-note-form').classList.remove('hidden');
+        }
+        renderEDT();
+        renderUserList();
+    } else { alert("Identifiants ou rôle incorrects."); }
+}
+
+// EMPLOI DU TEMPS (Modifiable par Admin & Prof)
+function renderEDT() {
+    const hours = ["8h", "9h", "10h", "11h", "13h", "14h", "15h", "16h"];
+    const days = ["Lun", "Mar", "Mer", "Jeu", "Ven"];
+    let html = "";
+    hours.forEach(h => {
+        html += `<tr><td><strong>${h}</strong></td>`;
+        days.forEach(d => {
+            const key = `${d}-${h}`;
+            const info = edt[key] || {mat: "-", classe: ""};
+            html += `<td class="edt-cell" onclick="openSlot('${key}')">${info.mat}<br><small>${info.classe}</small></td>`;
+        });
+        html += `</tr>`;
+    });
+    document.getElementById('edt-body').innerHTML = html;
+}
+
+function openSlot(key) {
+    activeSlot = key;
+    document.getElementById('modal-cours').classList.remove('hidden');
+    const info = edt[key] || {mat: "", classe: "", devoirs: ""};
+
+    // Autoriser Admin ET Prof à modifier
+    if(currentUser.role === 'admin' || currentUser.role === 'prof') {
+        document.getElementById('edit-tools').classList.remove('hidden');
+        document.getElementById('set-mat').value = info.mat;
+        document.getElementById('set-classe').value = info.classe;
+    }
+    if(currentUser.role === 'prof') {
+        document.getElementById('prof-extra').classList.remove('hidden');
+        document.getElementById('set-devoirs').value = info.devoirs || "";
+    }
+}
+
+function saveCourseData() {
+    const mat = document.getElementById('set-mat').value;
+    const cl = document.getElementById('set-classe').value;
+    if(!mat) return;
+    if(!edt[activeSlot]) edt[activeSlot] = {};
+    edt[activeSlot].mat = mat;
+    edt[activeSlot].classe = cl;
+    saveAndRefresh();
+    closeModal();
+}
+
+function deleteCourse() {
+    delete edt[activeSlot];
+    saveAndRefresh();
+    closeModal();
+}
+
+// GESTION COMPTES
+function createUser() {
+    const id = document.getElementById('new-u-id').value;
+    const pass = document.getElementById('new-u-pass').value;
+    const role = document.getElementById('new-u-role').value;
+    const classe = document.getElementById('new-u-classe').value;
+
+    if(!id || !pass) { alert("Remplissez les champs !"); return; }
+    
+    users.push({id, pass, role, classe});
+    saveAndRefresh();
+    renderUserList();
+    alert("Compte " + id + " créé !");
+}
+
+function renderUserList() {
+    if(currentUser && currentUser.role === 'admin') {
+        const list = document.getElementById('admin-user-list');
+        list.innerHTML = "<h4>Liste des membres :</h4>" + users.map((u, index) => `
+            <div class="glass-card" style="margin-bottom:5px; padding:10px; display:flex; justify-content:space-between">
+                <span>${u.id} (${u.role}) - ${u.classe}</span>
+                <button onclick="deleteUser(${index})" style="background:red; color:white; border:none; border-radius:5px; cursor:pointer">X</button>
+            </div>
+        `).join('');
+        // Update selection for notes
+        document.getElementById('note-target-student').innerHTML = users.filter(u => u.role === 'eleve').map(u => `<option value="${u.id}">${u.id}</option>`).join('');
+    }
+}
+
+function deleteUser(index) {
+    if(users[index].id === "Enzo.techer") return;
+    users.splice(index, 1);
+    saveAndRefresh();
+    renderUserList();
+}
+
+// SAUVEGARDE
+function saveAndRefresh() {
+    localStorage.setItem('p_users', JSON.stringify(users));
+    localStorage.setItem('p_edt', JSON.stringify(edt));
+    localStorage.setItem('p_notes', JSON.stringify(notes));
+    localStorage.setItem('p_msgs', JSON.stringify(messages));
+    renderEDT();
+}
+
+function showSection(id) {
+    document.querySelectorAll('.content-section').forEach(s => s.classList.add('hidden'));
+    document.getElementById('sect-' + id).classList.remove('hidden');
+}
+
+function closeModal() {
+    document.getElementById('modal-cours').classList.add('hidden');
+    document.getElementById('edit-tools').classList.add('hidden');
+    document.getElementById('prof-extra').classList.add('hidden');
+}
+
+function logout() { location.reload(); }
+  </script>
+</body>
+</html>
